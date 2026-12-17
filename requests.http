@@ -1,0 +1,59 @@
+### Manual walkthrough (VS Code "REST Client", JetBrains HTTP client, Visual Studio).
+### Start the stack first: docker compose up -d --build
+
+@gateway = http://localhost:8080
+@user = 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+@otherUser = 9b2c1c1e-0000-4000-8000-000000000002
+
+### Catalog (query)
+GET {{gateway}}/api/products
+
+### Create a cart (command)
+# @name createCart
+POST {{gateway}}/api/carts
+X-User-Id: {{user}}
+
+@cartId = {{createCart.response.body.cartId}}
+
+### Find my active cart, e.g. from another device (query)
+GET {{gateway}}/api/carts/current
+X-User-Id: {{user}}
+
+### Add a product -> it gets locked for this cart (command)
+POST {{gateway}}/api/carts/{{cartId}}/items
+X-User-Id: {{user}}
+Content-Type: application/json
+
+{ "productId": "00000000-0000-0000-0000-000000000001" }
+
+### Add another product (command)
+POST {{gateway}}/api/carts/{{cartId}}/items
+X-User-Id: {{user}}
+Content-Type: application/json
+
+{ "productId": "00000000-0000-0000-0000-000000000002" }
+
+### View the cart and its total (query)
+GET {{gateway}}/api/carts/{{cartId}}
+X-User-Id: {{user}}
+
+### Another user cannot see my cart -> 404
+GET {{gateway}}/api/carts/{{cartId}}
+X-User-Id: {{otherUser}}
+
+### Remove a product -> its lock is released (command)
+DELETE {{gateway}}/api/carts/{{cartId}}/items/00000000-0000-0000-0000-000000000002
+X-User-Id: {{user}}
+
+### Check out -> 202 with the order request id (command)
+# @name checkout
+POST {{gateway}}/api/carts/{{cartId}}/checkout
+X-User-Id: {{user}}
+
+### The order created from the request (query, orders service)
+GET {{gateway}}/api/orders/{{checkout.response.body.orderRequestId}}
+X-User-Id: {{user}}
+
+### Notification "your order is being processed" (query, orders service)
+GET {{gateway}}/api/notifications
+X-User-Id: {{user}}
