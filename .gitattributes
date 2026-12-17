@@ -1,0 +1,5 @@
+* text=auto
+# Executed inside Linux containers or by bash: must keep LF line endings on every OS
+*.sh text eol=lf
+Dockerfile text eol=lf
+gateway/nginx.conf text eol=lf
