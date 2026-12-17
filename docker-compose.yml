@@ -1,0 +1,100 @@
+name: shop
+
+services:
+  # ---------- infrastructure ----------
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: shop
+      POSTGRES_DB: shop
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "15432:5432" # optional, for inspecting the databases (carts, products, orders)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop -d shop"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    ports:
+      - "${RABBITMQ_UI_PORT:-15673}:15672" # management UI (guest / guest)
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
+  # ---------- services ----------
+  product-service:
+    image: shop/product-service
+    build:
+      context: .
+      args:
+        SERVICE: Products
+    environment:
+      ConnectionStrings__Products: Host=postgres;Database=products;Username=shop;Password=shop;Gss Encryption Mode=Disable
+      Locks__Duration: ${LOCK_DURATION:-00:15:00}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  cart-service:
+    image: shop/cart-service
+    build:
+      context: .
+      args:
+        SERVICE: Carts
+    # Horizontal scaling: the instances are stateless (all state lives in PostgreSQL) and the gateway balances
+    # requests between them. Change the number here or with `docker compose up --scale cart-service=N`.
+    deploy:
+      replicas: 3
+    environment:
+      ConnectionStrings__Carts: Host=postgres;Database=carts;Username=shop;Password=shop;Gss Encryption Mode=Disable
+      Services__Products: http://product-service:8080/
+      RabbitMq__HostName: rabbitmq
+      Cart__Lifetime: ${LOCK_DURATION:-00:15:00}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      product-service:
+        condition: service_started
+    restart: unless-stopped
+
+  order-service:
+    image: shop/order-service
+    build:
+      context: .
+      args:
+        SERVICE: Orders
+    environment:
+      ConnectionStrings__Orders: Host=postgres;Database=orders;Username=shop;Password=shop;Gss Encryption Mode=Disable
+      RabbitMq__HostName: rabbitmq
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ---------- single entry point ----------
+  gateway:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "${GATEWAY_PORT:-8080}:80"
+    depends_on:
+      - cart-service
+      - product-service
+      - order-service
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
