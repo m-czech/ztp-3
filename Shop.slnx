@@ -1,0 +1,32 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/BuildingBlocks.Application/BuildingBlocks.Application.csproj" />
+    <Project Path="src/BuildingBlocks/BuildingBlocks.Domain/BuildingBlocks.Domain.csproj" />
+    <Project Path="src/BuildingBlocks/BuildingBlocks.Infrastructure/BuildingBlocks.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/" />
+  <Folder Name="/src/Services/Carts/">
+    <Project Path="src/Services/Carts/Carts.Api/Carts.Api.csproj" />
+    <Project Path="src/Services/Carts/Carts.Application/Carts.Application.csproj" />
+    <Project Path="src/Services/Carts/Carts.Domain/Carts.Domain.csproj" />
+    <Project Path="src/Services/Carts/Carts.Infrastructure/Carts.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/Orders/">
+    <Project Path="src/Services/Orders/Orders.Api/Orders.Api.csproj" />
+    <Project Path="src/Services/Orders/Orders.Application/Orders.Application.csproj" />
+    <Project Path="src/Services/Orders/Orders.Domain/Orders.Domain.csproj" />
+    <Project Path="src/Services/Orders/Orders.Infrastructure/Orders.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/Products/">
+    <Project Path="src/Services/Products/Products.Api/Products.Api.csproj" />
+    <Project Path="src/Services/Products/Products.Application/Products.Application.csproj" />
+    <Project Path="src/Services/Products/Products.Domain/Products.Domain.csproj" />
+    <Project Path="src/Services/Products/Products.Infrastructure/Products.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Carts.Tests/Carts.Tests.csproj" />
+    <Project Path="tests/Orders.Tests/Orders.Tests.csproj" />
+    <Project Path="tests/Products.Tests/Products.Tests.csproj" />
+  </Folder>
+</Solution>
